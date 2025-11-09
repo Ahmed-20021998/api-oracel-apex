@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://public-frontend-cos.metadl.com/mgx/img/favicon.png" type="image/png">
+    <title>لوحة تحكم المعدات</title>
+
+    <!-- External Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #00D4FF;
+            --secondary-color: #FF6B6B;
+            --accent-color: #4ECDC4;
+            --success-color: #45B7D1;
+            --warning-color: #FFA726;
+            --danger-color: #EF5350;
+            --text-primary: #FFFFFF;
+            --text-secondary: #B0BEC5;
+            --background: #0A0A0A;
+            --card-background: rgba(255, 255, 255, 0.05);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --shadow: 0 8px 32px rgba(0, 212, 255, 0.15);
+            --shadow-hover: 0 16px 64px rgba(0, 212, 255, 0.25);
+        }
+
+        body {
+            font-family: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--background);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Animated Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 20% 50%, rgba(0, 212, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 107, 107, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(78, 205, 196, 0.1) 0%, transparent 50%),
+                linear-gradient(135deg, #0A0A0A 0%, #1A1A1A 100%);
+            z-index: -1;
+            animation: backgroundShift 20s ease-in-out infinite;
+        }
+
+        @keyframes backgroundShift {
+
+            0%,
+            100% {
+                transform: translateX(0) translateY(0);
+            }
+
+            33% {
+                transform: translateX(-20px) translateY(-10px);
+            }
+
+            66% {
+                transform: translateX(20px) translateY(10px);
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(45deg, var(--secondary-color), var(--primary-color));
+        }
+
+        /* Loading Animation */
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--background), #1A1A1A);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(0, 212, 255, 0.3);
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Header */
+        .header {
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 20px 0;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-color);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 120px 40px;
+            text-align: center;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1) 0%, rgba(255, 107, 107, 0.1) 100%);
+            position: relative;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+            opacity: 0.5;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero h1 {
+            font-size: clamp(48px, 8vw, 72px);
+            font-weight: 700;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, var(--text-primary), var(--primary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 24px;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin-top: 60px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .stat-card {
+            background: var(--card-background);
+            backdrop-filter: blur(20px);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--primary-color);
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 80px 40px;
+        }
+
+        .section {
+            margin-bottom: 120px;
+            position: relative;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-title {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, var(--text-primary), var(--primary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-subtitle {
+            font-size: 20px;
+            color: var(--text-secondary);
+        }
+
+        /* Chart Cards */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 40px;
+        }
+
+        .chart-card {
+            background: var(--card-background);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 40px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color), var(--accent-color));
+        }
+
+        .chart-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--primary-color);
+        }
+
+        .chart-header {
+            margin-bottom: 30px;
+        }
+
+        .chart-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .chart-description {
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+        }
+
+        /* Full Width Charts */
+        .full-width-chart {
+            grid-column: 1 / -1;
+        }
+
+        .full-width-chart .chart-container {
+            height: 500px;
+        }
+
+        /* Data Table */
+        .data-table {
+            background: var(--card-background);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+        }
+
+        .table-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 20px 30px;
+        }
+
+        .table-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .table-content {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .table-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 2fr;
+            padding: 20px 30px;
+            border-bottom: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .table-row:hover {
+            background-color: rgba(0, 212, 255, 0.1);
+        }
+
+        .table-cell {
+            display: flex;
+            align-items: center;
+        }
+
+        .equipment-name {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .cost-value {
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+
+        .branch-name {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                padding: 0 20px;
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .nav-links {
+                gap: 20px;
+            }
+
+            .hero {
+                padding: 80px 20px;
+            }
+
+            .main-content {
+                padding: 60px 20px;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+            .chart-card {
+                padding: 30px 20px;
+            }
+
+            .table-row {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                padding: 15px 20px;
+            }
+
+            .table-cell {
+                justify-content: space-between;
+            }
+        }
+
+        /* Animation Classes */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        .slide-in-left {
+            opacity: 0;
+            transform: translateX(-100px);
+        }
+
+        .slide-in-right {
+            opacity: 0;
+            transform: translateX(100px);
+        }
+
+        .scale-in {
+            opacity: 0;
+            transform: scale(0.8);
+        }
+
+        .stagger-item {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        /* Error State */
+        .error-message {
+            background: rgba(239, 83, 80, 0.1);
+            color: var(--danger-color);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin: 20px 0;
+            border: 1px solid rgba(239, 83, 80, 0.3);
+        }
+
+        /* Loading State for Charts */
+        .chart-loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 400px;
+            color: var(--text-secondary);
+        }
+
+        .chart-loading::after {
+            content: '';
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-color);
+            border-top: 2px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        /* Glowing Effects */
+        .glow {
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(0, 212, 255, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(0, 212, 255, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(0, 212, 255, 0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Loading Screen -->
+    <div class="loading" id="loading">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">لوحة المعدات</div>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="#overview">نظرة عامة</a></li>
+                    <li><a href="#costs">التكاليف</a></li>
+                    <li><a href="#branches">الفروع</a></li>
+                    <li><a href="#movement">الحركة الشهرية</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content fade-in">
+            <h1>لوحة تحكم المعدات</h1>
+            <p>تحليل شامل لبيانات المعدات والتكاليف والحركة الشهرية</p>
+        </div>
+
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card stagger-item">
+                <div class="stat-number" id="totalEquipment">-</div>
+                <div class="stat-label">إجمالي المعدات</div>
+            </div>
+            <div class="stat-card stagger-item">
+                <div class="stat-number" id="totalCost">-</div>
+                <div class="stat-label">إجمالي التكلفة</div>
+            </div>
+            <div class="stat-card stagger-item">
+                <div class="stat-number" id="totalBranches">-</div>
+                <div class="stat-label">عدد الفروع</div>
+            </div>
+            <div class="stat-card stagger-item">
+                <div class="stat-number" id="avgCost">-</div>
+                <div class="stat-label">متوسط التكلفة</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Highest Cost Equipment -->
+        <section class="section" id="overview">
+            <div class="section-header fade-in">
+                <h2 class="section-title">المعدات الأعلى تكلفة</h2>
+                <p class="section-subtitle">أهم 10 معدات من حيث التكلفة الإجمالية</p>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card full-width-chart slide-in-left">
+                    <div class="chart-header">
+                        <h3 class="chart-title">التكلفة الإجمالية للمعدات</h3>
+                        <p class="chart-description">ترتيب المعدات حسب التكلفة الإجمالية</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="highestCostChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Top Lowest Cost Equipment -->
+        <section class="section" id="costs">
+            <div class="section-header fade-in">
+                <h2 class="section-title">المعدات الأقل تكلفة</h2>
+                <p class="section-subtitle">أقل 10 معدات من حيث التكلفة الإجمالية</p>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card full-width-chart slide-in-right">
+                    <div class="chart-header">
+                        <h3 class="chart-title">أقل المعدات تكلفة</h3>
+                        <p class="chart-description">المعدات ذات التكلفة المنخفضة</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="lowestCostChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Branch Analysis -->
+        <section class="section" id="branches">
+            <div class="section-header fade-in">
+                <h2 class="section-title">تحليل الفروع</h2>
+                <p class="section-subtitle">توزيع التكاليف والمعدات حسب الفروع</p>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card scale-in">
+                    <div class="chart-header">
+                        <h3 class="chart-title">أعلى الفروع تكلفة</h3>
+                        <p class="chart-description">ترتيب الفروع حسب التكلفة</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="branchCostChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card scale-in">
+                    <div class="chart-header">
+                        <h3 class="chart-title">توزيع المعدات</h3>
+                        <p class="chart-description">عدد المعدات لكل فرع</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="branchEquipmentChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Monthly Movement -->
+        <!-- <section class="section" id="movement">
+            <div class="section-header fade-in">
+                <h2 class="section-title">الحركة الشهرية</h2>
+                <p class="section-subtitle">تتبع حركة المعدات والتكاليف عبر الأشهر</p>
+            </div>
+            
+            <div class="charts-grid">
+                <div class="chart-card full-width-chart fade-in">
+                    <div class="chart-header">
+                        <h3 class="chart-title">التكلفة والحركة الشهرية</h3>
+                        <p class="chart-description">تطور التكاليف وعدد الحركات شهرياً</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="monthlyMovementChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section> -->
+
+        <!-- Monthly Movement -->
+        <!-- Monthly Movement -->
+        <section class="section" id="movement">
+            <div class="section-header fade-in">
+                <h2 class="section-title">الحركة الشهرية</h2>
+                <p class="section-subtitle">تتبع حركة المعدات والتكاليف عبر الأشهر</p>
+            </div>
+
+            <!-- 🔹 Dynamic Input Controls -->
+            <div class="input-controls" style="
+      display:flex;
+      flex-wrap:wrap;
+      justify-content:center;
+      align-items:center;
+      gap:10px;
+      margin:30px auto 50px auto;
+      padding:20px;
+      max-width:800px;
+      border:1px solid var(--border-color);
+      border-radius:16px;
+      background:rgba(255,255,255,0.08);
+      backdrop-filter:blur(12px);
+      box-shadow:0 8px 32px rgba(0,212,255,0.15);
+  ">
+                <label style="color:var(--text-secondary); font-weight:600;">السنة:</label>
+                <input type="number" id="yearInput" placeholder="2023" min="2000" max="2100" style="
+        padding:10px 16px;
+        border-radius:10px;
+        border:1px solid rgba(255,255,255,0.2);
+        background:rgba(0,0,0,0.3);
+        color:white;
+        font-size:16px;
+        width:120px;
+        text-align:center;
+    ">
+
+                <label style="color:var(--text-secondary); font-weight:600;">من شهر:</label>
+                <input type="number" id="firstInput" placeholder="1" min="1" max="12" style="
+        padding:10px 16px;
+        border-radius:10px;
+        border:1px solid rgba(255,255,255,0.2);
+        background:rgba(0,0,0,0.3);
+        color:white;
+        font-size:16px;
+        width:100px;
+        text-align:center;
+    ">
+
+                <label style="color:var(--text-secondary); font-weight:600;">إلى شهر:</label>
+                <input type="number" id="lastInput" placeholder="6" min="1" max="12" style="
+        padding:10px 16px;
+        border-radius:10px;
+        border:1px solid rgba(255,255,255,0.2);
+        background:rgba(0,0,0,0.3);
+        color:white;
+        font-size:16px;
+        width:100px;
+        text-align:center;
+    ">
+
+                <button onclick="loadDashboard()" style="
+        padding:12px 28px;
+        border-radius:10px;
+        border:none;
+        background:linear-gradient(135deg,#00D4FF,#FF6B6B);
+        color:white;
+        font-weight:700;
+        cursor:pointer;
+        transition:all 0.3s ease;
+    " onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">
+                    تحميل البيانات
+                </button>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card full-width-chart fade-in">
+                    <div class="chart-header">
+                        <h3 class="chart-title">التكلفة والحركة الشهرية</h3>
+                        <p class="chart-description">تطور التكاليف وعدد الحركات شهرياً</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="monthlyMovementChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+
+        <!-- Detailed Data Table -->
+        <section class="section">
+            <div class="section-header fade-in">
+                <h2 class="section-title">بيانات مفصلة</h2>
+                <p class="section-subtitle">جدول شامل لجميع المعدات والتكاليف</p>
+            </div>
+
+            <div class="data-table fade-in">
+                <div class="table-header">
+                    <h3 class="table-title">تفاصيل المعدات والفروع</h3>
+                </div>
+                <div class="table-content" id="detailedTable">
+                    <!-- Table content will be populated by JavaScript -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // GSAP Registration
+        gsap.registerPlugin(ScrollTrigger);
+
+        // API Base URL
+        const API_BASE = 'http://localhost:3000/api';
+
+        // Data Storage
+        let dashboardData = {
+            highestCost: null,
+            lowestCost: null,
+            branchData: null,
+            monthlyMovement: null,
+            branchCosts: null,
+            chartCosts: null
+        };
+
+
+        // Global chart references (so we can destroy them when updating)
+        let charts = {};
+
+        // Helper to destroy existing charts before redrawing
+        function clearExistingCharts() {
+            for (let key in charts) {
+                if (charts[key] && typeof charts[key].destroy === 'function') {
+                    charts[key].destroy();
+                }
+            }
+            charts = {};
+        }
+
+
+
+
+        // Utility Functions
+        function formatNumber(num) {
+            return new Intl.NumberFormat('ar-EG').format(num);
+        }
+
+        function formatCurrency(num) {
+            return formatNumber(num) + ' ج.م';
+        }
+
+        function showError(container, message) {
+            container.innerHTML = `<div class="error-message">خطأ: ${message}</div>`;
+        }
+
+        function showLoading(container) {
+            container.innerHTML = '<div class="chart-loading">جاري التحميل...</div>';
+        }
+
+        // API Functions
+        async function fetchData(endpoint) {
+            try {
+                const response = await fetch(`${API_BASE}${endpoint}`);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+                return data.items || data;
+            } catch (error) {
+                console.error(`Error fetching ${endpoint}:`, error);
+                throw error;
+            }
+        }
+
+        // Chart Creation Functions
+        function createHighestCostChart(data) {
+            const ctx = document.getElementById('highestCostChart').getContext('2d');
+            const labels = data.map(item => item.name_equip);
+            const costs = data.map(item => item.total_cost_per_equip);
+
+            return new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'التكلفة الإجمالية',
+                        data: costs,
+                        backgroundColor: 'rgba(0, 212, 255, 0.8)',
+                        borderColor: 'rgba(0, 212, 255, 1)',
+                        borderWidth: 2,
+                        borderRadius: 8,
+                        borderSkipped: false,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    return `التكلفة: ${formatCurrency(context.parsed.y)}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function (value) {
+                                    return formatNumber(value);
+                                },
+                                color: '#B0BEC5'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                maxRotation: 45,
+                                minRotation: 45,
+                                color: '#B0BEC5'
+                            },
+                            grid: {
+                                display: false
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 2000,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+        }
+
+        function createLowestCostChart(data) {
+            const ctx = document.getElementById('lowestCostChart').getContext('2d');
+            const labels = data.map(item => item.name_equip);
+            const costs = data.map(item => item.total_cost_per_equip);
+
+            return new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'التكلفة الإجمالية',
+                        data: costs,
+                        backgroundColor: 'rgba(78, 205, 196, 0.8)',
+                        borderColor: 'rgba(78, 205, 196, 1)',
+                        borderWidth: 2,
+                        borderRadius: 8,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    return `التكلفة: ${formatCurrency(context.parsed.x)}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function (value) {
+                                    return formatNumber(value);
+                                },
+                                color: '#B0BEC5'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                color: '#B0BEC5'
+                            },
+                            grid: {
+                                display: false
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 2000,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+        }
+
+        function createBranchCostChart(data) {
+            const ctx = document.getElementById('branchCostChart').getContext('2d');
+            const topBranches = data.slice(0, 8);
+            const labels = topBranches.map(item => item.branch_name || 'غير محدد');
+            const costs = topBranches.map(item => item.total_cost_per_branch);
+
+            return new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: costs,
+                        backgroundColor: [
+                            'rgba(0, 212, 255, 0.8)',
+                            'rgba(255, 107, 107, 0.8)',
+                            'rgba(78, 205, 196, 0.8)',
+                            'rgba(255, 167, 38, 0.8)',
+                            'rgba(239, 83, 80, 0.8)',
+                            'rgba(156, 39, 176, 0.8)',
+                            'rgba(255, 193, 7, 0.8)',
+                            'rgba(103, 58, 183, 0.8)'
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true,
+                                color: '#B0BEC5'
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    const label = context.label || '';
+                                    const value = formatCurrency(context.parsed);
+                                    return `${label}: ${value}`;
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 2000,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+        }
+
+        function createBranchEquipmentChart(data) {
+            const ctx = document.getElementById('branchEquipmentChart').getContext('2d');
+
+            // Group by branch and sum equipment counts
+            const branchGroups = {};
+            data.forEach(item => {
+                const branch = item.branch_name || 'غير محدد';
+                if (!branchGroups[branch]) {
+                    branchGroups[branch] = 0;
+                }
+                branchGroups[branch] += item.equip_count;
+            });
+
+            const sortedBranches = Object.entries(branchGroups)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 8);
+
+            const labels = sortedBranches.map(item => item[0]);
+            const counts = sortedBranches.map(item => item[1]);
+
+            return new Chart(ctx, {
+                type: 'polarArea',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: counts,
+                        backgroundColor: [
+                            'rgba(0, 212, 255, 0.6)',
+                            'rgba(255, 107, 107, 0.6)',
+                            'rgba(78, 205, 196, 0.6)',
+                            'rgba(255, 167, 38, 0.6)',
+                            'rgba(239, 83, 80, 0.6)',
+                            'rgba(156, 39, 176, 0.6)',
+                            'rgba(255, 193, 7, 0.6)',
+                            'rgba(103, 58, 183, 0.6)'
+                        ],
+                        borderWidth: 2,
+                        borderColor: 'rgba(255, 255, 255, 0.8)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true,
+                                color: '#B0BEC5'
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    const label = context.label || '';
+                                    const value = formatNumber(context.parsed.r);
+                                    return `${label}: ${value} معدة`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function (value) {
+                                    return formatNumber(value);
+                                },
+                                color: '#B0BEC5'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 2000,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+        }
+
+        function createMonthlyMovementChart(data) {
+            const ctx = document.getElementById('monthlyMovementChart').getContext('2d');
+            const labels = data.map(item => item.month_equip);
+            const costs = data.map(item => item.total_cost);
+            const movements = data.map(item => item.movement_count);
+
+            return new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'التكلفة الشهرية',
+                        data: costs,
+                        borderColor: 'rgba(0, 212, 255, 1)',
+                        backgroundColor: 'rgba(0, 212, 255, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        yAxisID: 'y'
+                    }, {
+                        label: 'عدد الحركات',
+                        data: movements,
+                        borderColor: 'rgba(78, 205, 196, 1)',
+                        backgroundColor: 'rgba(78, 205, 196, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        yAxisID: 'y1'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true,
+                                color: '#B0BEC5'
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    const label = context.dataset.label || '';
+                                    if (label.includes('التكلفة')) {
+                                        return `${label}: ${formatCurrency(context.parsed.y)}`;
+                                    } else {
+                                        return `${label}: ${formatNumber(context.parsed.y)}`;
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            display: true,
+                            ticks: {
+                                color: '#B0BEC5'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        },
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            ticks: {
+                                callback: function (value) {
+                                    return formatNumber(value);
+                                },
+                                color: '#B0BEC5'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            ticks: {
+                                callback: function (value) {
+                                    return formatNumber(value);
+                                },
+                                color: '#B0BEC5'
+                            },
+                            grid: {
+                                drawOnChartArea: false,
+                            },
+                        }
+                    },
+                    animation: {
+                        duration: 2000,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+        }
+
+        // Data Table Functions
+        function createDetailedTable(data) {
+            const tableContent = document.getElementById('detailedTable');
+
+            // Take first 20 items for performance
+            const displayData = data.slice(0, 20);
+
+            let html = '';
+            displayData.forEach(item => {
+                html += `
+                    <div class="table-row stagger-item">
+                        <div class="table-cell">
+                            <span class="equipment-name">${item.name_equip}</span>
+                        </div>
+                        <div class="table-cell">
+                            <span>${formatNumber(item.equip_count)} معدة</span>
+                        </div>
+                        <div class="table-cell">
+                            <span class="cost-value">${formatCurrency(item.total_cost)}</span>
+                        </div>
+                        <div class="table-cell">
+                            <span class="branch-name">${item.branch_name || 'غير محدد'}</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            tableContent.innerHTML = html;
+        }
+
+        // Statistics Functions
+        function updateStatistics() {
+            if (!dashboardData.branchData) return;
+
+            const data = dashboardData.branchData;
+
+            // Calculate totals
+            const totalEquipment = data.reduce((sum, item) => sum + item.equip_count, 0);
+            const totalCost = data.reduce((sum, item) => sum + item.total_cost, 0);
+            const uniqueBranches = new Set(data.map(item => item.branch_name)).size;
+            const avgCost = totalCost / totalEquipment;
+
+            // Update DOM with animation
+            animateCounter('totalEquipment', totalEquipment);
+            animateCounter('totalCost', totalCost, true);
+            animateCounter('totalBranches', uniqueBranches);
+            animateCounter('avgCost', Math.round(avgCost), true);
+        }
+
+        function animateCounter(elementId, target, isCurrency = false) {
+            const element = document.getElementById(elementId);
+            const duration = 2000;
+            const steps = 60;
+            const increment = target / steps;
+            let current = 0;
+
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    current = target;
+                    clearInterval(timer);
+                }
+
+                const value = Math.round(current);
+                element.textContent = isCurrency ? formatCurrency(value) : formatNumber(value);
+            }, duration / steps);
+        }
+
+        // Animation Functions
+        function initAnimations() {
+            // Hero animation
+            gsap.fromTo('.hero .fade-in',
+                { opacity: 0, y: 50 },
+                { opacity: 1, y: 0, duration: 1, ease: 'power3.out' }
+            );
+
+            // Stats grid stagger animation
+            gsap.fromTo('.stagger-item',
+                { opacity: 0, y: 30 },
+                {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.8,
+                    stagger: 0.2,
+                    ease: 'power3.out',
+                    delay: 0.5
+                }
+            );
+
+            // Section animations on scroll
+            gsap.utils.toArray('.section').forEach(section => {
+                const header = section.querySelector('.section-header');
+                if (header) {
+                    gsap.fromTo(header,
+                        { opacity: 0, y: 50 },
+                        {
+                            opacity: 1,
+                            y: 0,
+                            duration: 1,
+                            ease: 'power3.out',
+                            scrollTrigger: {
+                                trigger: section,
+                                start: 'top 80%',
+                                end: 'bottom 20%',
+                                toggleActions: 'play none none reverse'
+                            }
+                        }
+                    );
+                }
+            });
+
+            // Chart cards animations
+            gsap.utils.toArray('.chart-card').forEach((card, index) => {
+                const direction = card.classList.contains('slide-in-left') ? -100 :
+                    card.classList.contains('slide-in-right') ? 100 : 0;
+
+                gsap.fromTo(card,
+                    {
+                        opacity: 0,
+                        x: direction,
+                        scale: card.classList.contains('scale-in') ? 0.8 : 1
+                    },
+                    {
+                        opacity: 1,
+                        x: 0,
+                        scale: 1,
+                        duration: 1,
+                        ease: 'power3.out',
+                        delay: index * 0.2,
+                        scrollTrigger: {
+                            trigger: card,
+                            start: 'top 85%',
+                            end: 'bottom 15%',
+                            toggleActions: 'play none none reverse'
+                        }
+                    }
+                );
+            });
+
+            // Table animation
+            const tableElement = document.querySelector('.data-table');
+            if (tableElement) {
+                gsap.fromTo(tableElement,
+                    { opacity: 0, y: 50 },
+                    {
+                        opacity: 1,
+                        y: 0,
+                        duration: 1,
+                        ease: 'power3.out',
+                        scrollTrigger: {
+                            trigger: tableElement,
+                            start: 'top 80%',
+                            end: 'bottom 20%',
+                            toggleActions: 'play none none reverse',
+                            onEnter: () => {
+                                setTimeout(() => {
+                                    gsap.fromTo('.table-row.stagger-item',
+                                        { opacity: 0, x: -30 },
+                                        {
+                                            opacity: 1,
+                                            x: 0,
+                                            duration: 0.6,
+                                            stagger: 0.1,
+                                            ease: 'power3.out'
+                                        }
+                                    );
+                                }, 500);
+                            }
+                        }
+                    }
+                );
+            }
+
+            // Smooth scroll for navigation
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = link.getAttribute('href');
+                    const target = document.querySelector(targetId);
+                    if (target) {
+                        gsap.to(window, {
+                            duration: 1,
+                            scrollTo: target,
+                            ease: 'power3.inOut'
+                        });
+                    }
+                });
+            });
+        }
+
+
+
+        // Main Load Function
+        async function loadDashboard() {
+            try {
+                // Show loading
+                document.getElementById('loading').style.display = 'flex';
+                console.log('Fetching dashboard data...');
+
+                // 🔹 Get dynamic input values (or fallback defaults)
+                const year = document.getElementById('yearInput')?.value || 2023;
+                const firstNum = document.getElementById('firstInput')?.value || 1;
+                const lastNum = document.getElementById('lastInput')?.value || 6;
+
+                console.log(`Fetching monthly movement for ${year}, months ${firstNum} → ${lastNum}`);
+
+                // Fetch all data in parallel
+                const [highestCost, lowestCost, branchData, monthlyMovement, branchCosts] = await Promise.all([
+                    fetchData('/top-highest-cost'),
+                    fetchData('/top-lowest-cost'),
+                    fetchData('/total-cost-count-branch'),
+                    fetchData(`/month-equipment-movement/${year}/${firstNum}/${lastNum}`),
+                    fetchData('/highest-branch-cost')
+                ]);
+
+                // Store data
+                dashboardData = {
+                    highestCost,
+                    lowestCost,
+                    branchData,
+                    monthlyMovement,
+                    branchCosts
+                };
+
+                console.log('✅ Data loaded successfully:', dashboardData);
+
+                // Hide loading animation
+                gsap.to('#loading', {
+                    opacity: 0,
+                    duration: 0.5,
+                    onComplete: () => {
+                        document.getElementById('loading').style.display = 'none';
+                    }
+                });
+
+                // Update stats and animations
+                initAnimations();
+                updateStatistics();
+
+                // ✅ Destroy old charts before redrawing
+                clearExistingCharts();
+
+                // ✅ Recreate charts and store references
+                charts.highestCost = createHighestCostChart(dashboardData.highestCost);
+                charts.lowestCost = createLowestCostChart(dashboardData.lowestCost);
+                charts.branchCost = createBranchCostChart(dashboardData.branchCosts);
+                charts.branchEquip = createBranchEquipmentChart(dashboardData.branchData);
+                charts.monthlyMovement = createMonthlyMovementChart(dashboardData.monthlyMovement);
+
+                // ✅ Update detailed table
+                createDetailedTable(dashboardData.branchData);
+
+            } catch (error) {
+                console.error('❌ Error loading dashboard:', error);
+                document.getElementById('loading').innerHTML = `
+      <div style="text-align: center; color: white;">
+        <h2>خطأ في تحميل البيانات</h2>
+        <p>تأكد من تشغيل الخادم على المنفذ 3000</p>
+        <button onclick="location.reload()" style="
+          background: linear-gradient(135deg, #00D4FF, #FF6B6B); 
+          color: white; 
+          border: none; 
+          padding: 12px 24px; 
+          border-radius: 8px; 
+          font-weight: 600; 
+          cursor: pointer;
+          margin-top: 20px;
+        ">إعادة المحاولة</button>
+      </div>
+    `;
+            }
+        }
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', loadDashboard);
+
+        // Handle window resize for charts
+        window.addEventListener('resize', () => {
+            Chart.helpers.each(Chart.instances, (instance) => {
+                instance.resize();
+            });
+        });
+
+        // Refresh ScrollTrigger on window resize
+        window.addEventListener('resize', () => {
+            ScrollTrigger.refresh();
+        });
+    </script>
+</body>
+
+</html>

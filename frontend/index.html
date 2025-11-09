@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>لوحة تحكم المعدات — تقرير التكاليف</title>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.umd.min.js"></script>
+  <!-- GSAP + ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+  <style>
+    /* Reset + base */
+    :root{
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --muted: #6b7280;
+      --accent: #0a84ff;
+      --accent-2: #1e3a8a;
+      --glass: rgba(255,255,255,0.6);
+      --shadow: 0 10px 30px rgba(15,23,42,0.08);
+      --glass-2: rgba(10,132,255,0.06);
+      font-family: Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Arabic", sans-serif;
+    }
+
+    html,body{
+      height:100%;
+      background: linear-gradient(180deg, #ffffff 0%, var(--bg) 100%);
+      margin:0;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      color:#0f172a;
+      direction: rtl;
+    }
+
+    .container{
+      max-width:1200px;
+      margin:0 auto;
+      padding:48px 24px;
+    }
+
+    /* Hero */
+    .hero{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:24px;
+      align-items:center;
+      padding:56px 24px;
+      margin-bottom:48px;
+      border-radius:18px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.72));
+      box-shadow: var(--shadow);
+    }
+
+    .hero-inner{
+      display:flex;
+      gap:24px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+    }
+
+    .hero h1{
+      font-size:40px;
+      margin:0;
+      line-height:1;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p{
+      margin:8px 0 0 0;
+      color:var(--muted);
+      font-size:15px;
+    }
+
+    .cta{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      margin-top:10px;
+    }
+
+    .btn{
+      background:linear-gradient(90deg,var(--accent),var(--accent-2));
+      color:white;
+      border:0;
+      padding:12px 18px;
+      border-radius:12px;
+      font-weight:600;
+      cursor:pointer;
+      box-shadow: 0 8px 20px rgba(10,132,255,0.12);
+    }
+
+    /* Layout sections */
+    .grid-3{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:20px;
+      margin-bottom:28px;
+    }
+
+    .card{
+      background:var(--card);
+      border-radius:16px;
+      padding:18px;
+      box-shadow: var(--shadow);
+      min-height:120px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .card h3{
+      margin:0 0 8px 0;
+      font-size:16px;
+    }
+
+    .card .value{
+      font-size:26px;
+      font-weight:700;
+    }
+
+    .chart-wrap{
+      padding:12px;
+      background:linear-gradient(180deg, rgba(250,250,250,1), rgba(250,250,250,0.98));
+      border-radius:12px;
+    }
+
+    /* lists */
+    .list{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    .list-item{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:10px 12px;
+      border-radius:10px;
+      background:linear-gradient(90deg, rgba(245,246,250,0.6), rgba(255,255,255,0.4));
+      border:1px solid rgba(15,23,42,0.03);
+    }
+
+    .muted{
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    /* wide sections */
+    .section{
+      margin-bottom:46px;
+    }
+
+    .section-title{
+      display:flex;
+      justify-content:space-between;
+      align-items:baseline;
+      gap:12px;
+      margin-bottom:18px;
+    }
+
+    .section-title h2{
+      margin:0;
+      font-size:20px;
+    }
+
+    /* responsive */
+    @media (max-width: 980px){
+      .grid-3{ grid-template-columns: repeat(2,1fr); }
+    }
+    @media (max-width: 640px){
+      .grid-3{ grid-template-columns: 1fr; }
+      .hero h1{ font-size:28px;}
+    }
+
+    /* whitespace blocks (apple-like) */
+    .whitespace{
+      height:36px;
+    }
+
+    /* subtle floating shapes */
+    .float-shape{
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      mix-blend-mode:screen;
+    }
+
+    /* small table */
+    table.small {
+      width:100%;
+      border-collapse:collapse;
+      font-size:13px;
+    }
+    table.small th, table.small td {
+      text-align:right;
+      padding:10px 8px;
+      border-bottom:1px solid rgba(0,0,0,0.04);
+    }
+
+    /* loader */
+    .loader{
+      display:inline-block;
+      width:28px;
+      height:28px;
+      border-radius:50%;
+      border:4px solid rgba(0,0,0,0.08);
+      border-top-color:var(--accent);
+      animation:spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <!-- HERO -->
+    <section class="hero" id="hero">
+      <div class="hero-inner">
+        <div style="flex:1;min-width:260px;">
+          <h1>لوحة تحكم تكاليف المعدات</h1>
+          <p>عرض تفاعلي لتكاليف المعدات، الحركات الشهرية، والفروع — جميع البيانات من خادمك (Oracle APEX → Express).</p>
+
+          <div class="cta">
+            <button class="btn" id="refreshBtn">تحديث البيانات الآن</button>
+            <div class="muted" id="lastUpdated">لم يتم التحميل بعد</div>
+          </div>
+        </div>
+
+        <div style="width:380px; min-width:240px;">
+          <div class="card" style="height:160px;">
+            <h3>أهم 3 معدات حسب التكلفة</h3>
+            <div id="top3" style="margin-top:12px;display:flex;flex-direction:column;gap:8px;">
+              <!-- populated by JS -->
+              <div class="list-item muted">... جارٍ التحميل</div>
+            </div>
+            <div class="float-shape"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="whitespace"></div>
+
+    <!-- KPI CARDS -->
+    <section class="section">
+      <div class="section-title">
+        <h2>مؤشرات سريعة</h2>
+        <div class="muted">لوحة سريعة للمقارنة</div>
+      </div>
+
+      <div class="grid-3" id="kpiGrid">
+        <div class="card" id="kpi-total-cost">
+          <h3>إجمالي التكلفة (تقديري)</h3>
+          <div class="value" id="totalCost">--</div>
+          <div class="muted">المجموع لكل الحركات المسجلة</div>
+        </div>
+
+        <div class="card" id="kpi-movements">
+          <h3>حركات المعدات (آخر فترة)</h3>
+          <div class="value" id="movementCount">--</div>
+          <div class="muted">عدد الحركات الشهري</div>
+        </div>
+
+        <div class="card" id="kpi-branches">
+          <h3>أعلى فرع حسب التكلفة</h3>
+          <div class="value" id="topBranch">--</div>
+          <div class="muted">إجمالي الفرع الأعلى</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="whitespace"></div>
+
+    <!-- Charts row -->
+    <section class="section" id="chartsSection">
+      <div class="section-title">
+        <h2>مخططات التكاليف</h2>
+        <div class="muted">انحدار/تصاعد التكاليف شهرياً وفئات المعدات</div>
+      </div>
+
+      <div style="display:grid;grid-template-columns: 1fr 420px; gap:20px; align-items:start;">
+        <div class="card chart-wrap">
+          <h3>تكاليف كل شهر (نطاق قابل للتغيير)</h3>
+          <canvas id="chartCosts" height="220"></canvas>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <div class="card">
+            <h3>أعلى 10 معدات (حسب التكلفة)</h3>
+            <div id="highestList" class="list muted">جارٍ التحميل...</div>
+          </div>
+
+          <div class="card">
+            <h3>أدنى 10 معدات</h3>
+            <div id="lowestList" class="list muted">جارٍ التحميل...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="whitespace"></div>
+
+    <!-- branch and movement -->
+    <section class="section">
+      <div class="section-title">
+        <h2>تفصيل حسب الفرع والحركة الشهرية</h2>
+        <div class="muted">تحليل الفروع وحركة المعدات</div>
+      </div>
+
+      <div style="display:grid;grid-template-columns: 1fr 1fr; gap:20px;">
+        <div class="card chart-wrap">
+          <h3>أعلى فروع حسب التكلفة</h3>
+          <canvas id="branchChart" height="260"></canvas>
+        </div>
+
+        <div class="card">
+          <h3>حركة المعدات شهرياً (نطاق)</h3>
+          <canvas id="movementChart" height="260"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <div class="whitespace"></div>
+
+    <!-- table -->
+    <section class="section">
+      <div class="section-title">
+        <h2>تفاصيل المعدات حسب الإدارة / الفرع</h2>
+        <div class="muted">قائمة سريعة (أعلى البنود)</div>
+      </div>
+
+      <div class="card" id="branchTableCard">
+        <div id="branchTableWrap">جارٍ التحميل...</div>
+      </div>
+    </section>
+
+    <div style="height:80px"></div>
+
+    <footer style="text-align:center;color:var(--muted);padding:24px 0;">
+      تم الإنشاء تلقائياً — العرض التوضيحي لواجهة لوحة التحكم. &nbsp; • &nbsp; بيانات من خادمك.
+    </footer>
+
+  </div>
+
+  <script>
+    // CONFIG
+    const API_BASE = 'http://localhost:3000/api';
+    // If needed, change API_BASE to your actual host.
+
+    // UTIL
+    function fmt(num){
+      if (num === null || num === undefined) return '--';
+      if (Math.abs(num) >= 1_000_000_000) return (num/1_000_000_000).toFixed(1) + ' مليار';
+      if (Math.abs(num) >= 1_000_000) return (num/1_000_000).toFixed(1) + ' مليون';
+      if (Math.abs(num) >= 1_000) return (num/1_000).toFixed(1) + ' ألف';
+      return num.toString();
+    }
+
+    // DOM refs
+    const refreshBtn = document.getElementById('refreshBtn');
+    const lastUpdated = document.getElementById('lastUpdated');
+    const top3El = document.getElementById('top3');
+    const totalCostEl = document.getElementById('totalCost');
+    const movementCountEl = document.getElementById('movementCount');
+    const topBranchEl = document.getElementById('topBranch');
+    const highestListEl = document.getElementById('highestList');
+    const lowestListEl = document.getElementById('lowestList');
+    const branchTableWrap = document.getElementById('branchTableWrap');
+
+    // Charts
+    let chartCostsChart = null;
+    let branchChart = null;
+    let movementChart = null;
+
+    // Load entry
+    document.addEventListener('DOMContentLoaded', init);
+
+    refreshBtn.addEventListener('click', () => {
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = 'جارٍ التحديث...';
+      loadAll().finally(() => {
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = 'تحديث البيانات الآن';
+      });
+    });
+
+    async function safeFetch(path){
+      try{
+        const resp = await fetch(API_BASE + path);
+        if(!resp.ok) throw new Error('HTTP ' + resp.status);
+        return await resp.json();
+      } catch(err){
+        console.warn('Fetch error', path, err);
+        return null;
+      }
+    }
+
+    async function init(){
+      gsap.registerPlugin(ScrollTrigger);
+      // initial load
+      await loadAll();
+
+      // Animate hero on load
+      gsap.from('#hero h1', {y:30, opacity:0, duration:1, ease:'power3.out'});
+      gsap.from('#hero p', {y:20, opacity:0, duration:1, delay:0.12});
+      gsap.from('.card', {
+        scrollTrigger: { trigger: '.card', start: 'top 90%' },
+        y:20, opacity:0, duration:0.8, stagger:0.06, ease:'power3.out'
+      });
+
+      // Scroll-triggered fade-up for sections
+      document.querySelectorAll('.section').forEach((sec, i) => {
+        gsap.from(sec.querySelectorAll('.card, canvas, .list, table'), {
+          scrollTrigger: { trigger: sec, start: 'top 80%', toggleActions: 'play none none none' },
+          y:30, opacity:0, duration:0.8, delay: i*0.04, stagger: 0.06, ease:'power3.out'
+        });
+      });
+
+      // Fancy floating background shapes (subtle)
+      gsap.to('#hero .float-shape', { opacity: 0.08, duration: 3, repeat:-1, yoyo:true });
+    }
+
+    async function loadAll(){
+      const now = new Date();
+      lastUpdated.textContent = 'آخر تحديث: ' + now.toLocaleString('ar-EG');
+
+      // fetch endpoints simultaneously
+      const [
+        highestRes,
+        lowestRes,
+        totalCostBranchRes,
+        monthMovementRes,
+        highestBranchRes,
+        chartCostsRes
+      ] = await Promise.all([
+        safeFetch('/top-highest-cost'),
+        safeFetch('/top-lowest-cost'),
+        safeFetch('/total-cost-count-branch'),
+        safeFetch('/month-equipment-movement/2023/1/6'), // example range; you could make this dynamic
+        safeFetch('/highest-branch-cost'),
+        safeFetch('/chart-costs/2024/5/9'),
+      ]);
+
+      // TOP HIGHEST
+      if (highestRes && highestRes.items){
+        populateTop3(highestRes.items.slice(0,3));
+        populateList(highestListEl, highestRes.items);
+      } else {
+        top3El.innerHTML = '<div class="list-item muted">تعذر تحميل البيانات — تأكد من تشغيل الخادم.</div>';
+        highestListEl.innerHTML = '<div class="list-item muted">تعذر تحميل البيانات.</div>';
+      }
+
+      // TOP LOWEST
+      if (lowestRes && lowestRes.items){
+        populateList(lowestListEl, lowestRes.items, true);
+      } else {
+        lowestListEl.innerHTML = '<div class="list-item muted">تعذر تحميل البيانات.</div>';
+      }
+
+      // totalCostBranchRes -> table and KPIs
+      if (totalCostBranchRes && totalCostBranchRes.items){
+        // compute some aggregates
+        const items = totalCostBranchRes.items;
+        // total cost (sum total_cost)
+        const total = items.reduce((s, it) => s + (Number(it.total_cost) || 0), 0);
+        const totalMovements = items.reduce((s, it) => s + (Number(it.equip_count) || 0), 0);
+        totalCostEl.textContent = fmt(total) + ' ج.م';
+        movementCountEl.textContent = fmt(totalMovements);
+
+        // Build summary table: top 15 rows
+        const topRows = items.slice(0, 25);
+        buildBranchTable(topRows);
+      } else {
+        totalCostEl.textContent = '--';
+        movementCountEl.textContent = '--';
+        branchTableWrap.innerHTML = '<div class="muted">تعذر تحميل بيانات الفروع.</div>';
+      }
+
+      // Highest branch
+      if (highestBranchRes && highestBranchRes.items && highestBranchRes.items.length){
+        const top = highestBranchRes.items[0];
+        topBranchEl.textContent = (top.branch_name || 'غير محدد') + ' — ' + fmt(top.total_cost_per_branch) + ' ج.م';
+        // build branch chart
+        buildBranchChart(highestBranchRes.items.slice(0,10));
+      } else {
+        topBranchEl.textContent = '--';
+      }
+
+      // month movement chart
+      if (monthMovementRes && monthMovementRes.items){
+        buildMovementChart(monthMovementRes.items);
+      } else {
+        movementChart && movementChart.destroy();
+      }
+
+      // chart costs
+      if (chartCostsRes && chartCostsRes.items){
+        buildChartCosts(chartCostsRes.items);
+      } else {
+        chartCostsChart && chartCostsChart.destroy();
+      }
+    }
+
+    // Populate top 3 in hero
+    function populateTop3(items){
+      top3El.innerHTML = '';
+      items.forEach((it, idx) => {
+        const row = document.createElement('div');
+        row.className = 'list-item';
+        row.innerHTML = \`
+          <div style="display:flex;flex-direction:column;align-items:flex-start;">
+            <div style="font-weight:700">\${idx+1}. \${it.name_equip}</div>
+            <div class="muted" style="margin-top:6px">التكلفة: \${fmt(it.total_cost_per_equip)} ج.م</div>
+          </div>
+        \`;
+        top3El.appendChild(row);
+      });
+      // animate counts
+      gsap.from(top3El.children, {y:18, opacity:0, stagger:0.08, duration:0.7});
+    }
+
+    // Generic list (name + value)
+    function populateList(container, items, low=false){
+      container.innerHTML = '';
+      items.slice(0,10).forEach(it => {
+        const node = document.createElement('div');
+        node.className = 'list-item';
+        node.innerHTML = \`
+          <div style="text-align:right;">
+            <div style="font-weight:600">\${it.name_equip}</div>
+            <div class="muted">قيمة: \${fmt(low ? it.total_cost_per_equip : it.total_cost_per_equip)} ج.م</div>
+          </div>
+          <div style="font-weight:700">\${fmt(it.total_cost_per_equip)}</div>
+        \`;
+        container.appendChild(node);
+      });
+    }
+
+    // Build branch table
+    function buildBranchTable(rows){
+      const tbl = document.createElement('table');
+      tbl.className = 'small';
+      const thead = document.createElement('thead');
+      thead.innerHTML = '<tr><th>المعدة</th><th>الفرع / الإدارة</th><th>العدد</th><th>إجمالي التكلفة</th></tr>';
+      const tbody = document.createElement('tbody');
+      rows.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = \`
+          <td>\${r.name_equip}</td>
+          <td>\${r.branch_name || 'غير محدد'}</td>
+          <td>\${r.equip_count}</td>
+          <td>\${fmt(r.total_cost)} ج.م</td>
+        \`;
+        tbody.appendChild(tr);
+      });
+      tbl.appendChild(thead);
+      tbl.appendChild(tbody);
+      branchTableWrap.innerHTML = '';
+      branchTableWrap.appendChild(tbl);
+    }
+
+    // Build chart: monthly costs
+    function buildChartCosts(items){
+      const labels = items.map(i => i.month_equip);
+      const data = items.map(i => Number(i.total_cost_per_month || i.total_cost || 0));
+      const ctx = document.getElementById('chartCosts').getContext('2d');
+
+      if (chartCostsChart) chartCostsChart.destroy();
+      chartCostsChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: 'إجمالي التكلفة',
+            data,
+            tension: 0.28,
+            pointRadius: 6,
+            pointHoverRadius: 8,
+            fill: true
+          }]
+        },
+        options: {
+          responsive:true,
+          plugins: {
+            legend: { display:false },
+            tooltip: { mode:'index' }
+          },
+          scales: {
+            x: { display:true },
+            y: {
+              display:true,
+              ticks: {
+                callback: (v) => typeof v === 'number' ? (v >= 1000 ? v/1000 + 'k' : v) : v
+              }
+            }
+          }
+        }
+      });
+      // subtle animation
+      gsap.from('#chartCosts', {opacity:0, y:20, duration:0.9});
+    }
+
+    // Build branch chart
+    function buildBranchChart(items){
+      // items: {branch_name, total_cost_per_branch}
+      const labels = items.map(i => i.branch_name || 'غير محدد');
+      const data = items.map(i => Number(i.total_cost_per_branch || 0));
+      const ctx = document.getElementById('branchChart').getContext('2d');
+      if (branchChart) branchChart.destroy();
+      branchChart = new Chart(ctx, {
+        type:'bar',
+        data:{
+          labels,
+          datasets:[{
+            label: 'تكلفة الفرع',
+            data
+          }]
+        },
+        options:{
+          indexAxis: 'y',
+          responsive:true,
+          plugins: { legend:{display:false} },
+          scales: { x:{display:false}, y:{ticks:{autoSkip:false}} }
+        }
+      });
+      gsap.from('#branchChart', {opacity:0, y:20, duration:0.9});
+    }
+
+    // Build movement chart
+    function buildMovementChart(items){
+      const labels = items.map(i => i.month_equip);
+      const counts = items.map(i => Number(i.movement_count || 0));
+      const costs = items.map(i => Number(i.total_cost || 0));
+
+      const ctx = document.getElementById('movementChart').getContext('2d');
+      if (movementChart) movementChart.destroy();
+
+      movementChart = new Chart(ctx, {
+        type:'bar',
+        data:{
+          labels,
+          datasets: [
+            { type:'bar', label:'عدد الحركات', data:counts, yAxisID:'A' },
+            { type:'line', label:'إجمالي التكلفة', data:costs, yAxisID:'B' }
+          ]
+        },
+        options:{
+          responsive:true,
+          interaction: { mode:'index', intersect:false },
+          stacked:false,
+          plugins: { legend:{position:'top'} },
+          scales:{
+            A:{ position:'right', title:{display:true, text:'حركات'}, grid:{display:false} },
+            B:{ position:'left', title:{display:true, text:'جنيه مصري'}, grid:{display:true} }
+          }
+        }
+      });
+      gsap.from('#movementChart', {opacity:0, y:20, duration:0.9});
+    }
+
+  </script>
+</body>
+</html>

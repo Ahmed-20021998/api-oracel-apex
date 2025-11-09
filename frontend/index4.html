@@ -1,0 +1,368 @@
+<!--
+  Apple-like Dashboard (single HTML file)
+  - Uses GSAP + ScrollTrigger for animations
+  - Big white space, minimal UI, subtle glassmorphism
+  - Everything in one file (HTML/CSS/JS)
+
+  How to use: save this as dashboard.html and open in a browser.
+  If you want assets, icons, or a downloadable ZIP, tell me.
+-->
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Airspace — Dashboard</title>
+
+  <!-- Use system fonts for the 'Apple' feel -->
+  <style>
+    :root{
+      --bg:#fbfbfd;
+      --muted:#6b7280;
+      --accent:#0ea5a4; /* teal-ish accent */
+      --glass: rgba(255,255,255,0.6);
+      --card-shadow: 0 10px 30px rgba(15,23,42,0.06);
+      --radius: 14px;
+      --gap: 28px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      background: linear-gradient(180deg,var(--bg) 0%, #f3f5f9 100%);
+      color:#0f172a; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+      -webkit-tap-highlight-color:transparent;
+      line-height:1.35;
+    }
+    /* Layout */
+    .wrap{max-width:1200px;margin:60px auto;padding:40px;}
+    header{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+    .brand{display:flex;gap:16px;align-items:center}
+    .logo{width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,#fff 0%, #f8fafc 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(16,24,40,0.06);}
+    .logo svg{width:30px;height:30px;opacity:0.95}
+    h1{font-size:20px;margin:0;font-weight:600}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+
+    /* Top area */
+    .top-grid{display:grid;grid-template-columns:1fr 360px;gap:var(--gap);align-items:start}
+
+    /* Main panel */
+    .panel{background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.8));border-radius:var(--radius);box-shadow:var(--card-shadow);padding:28px}
+    .hero{display:flex;align-items:center;gap:24px}
+    .hero-left{flex:1}
+    .hero h2{font-size:30px;margin:0 0 6px}
+    .hero p{margin:0;color:var(--muted)}
+    .kpis{display:flex;gap:16px;margin-top:20px}
+    .kpi{flex:1;background:var(--glass);border-radius:12px;padding:12px 16px;backdrop-filter: blur(6px);box-shadow:0 6px 16px rgba(15,23,42,0.03)}
+    .kpi .num{font-size:20px;font-weight:700}
+    .kpi .label{font-size:12px;color:var(--muted)}
+
+    /* Chart and list */
+    .content-grid{display:grid;grid-template-columns:1fr 320px;gap:var(--gap);margin-top:28px}
+    .chart-card{height:320px;border-radius:12px;padding:18px;background:linear-gradient(180deg,#fff,#fbfcff);display:flex;flex-direction:column;justify-content:space-between}
+
+    /* Right column */
+    .sidebar{position:relative;border-radius:var(--radius);overflow:hidden;padding:18px;background:linear-gradient(180deg, rgba(255,255,255,0.85), rgba(250,250,255,0.7));box-shadow:var(--card-shadow)}
+    .small-list{display:flex;flex-direction:column;gap:12px}
+    .item{display:flex;align-items:center;gap:12px}
+    .avatar{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,#eef2ff,#fff);display:flex;align-items:center;justify-content:center}
+
+    /* Sections below */
+    section{margin-top:48px}
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap)}
+    .card{border-radius:12px;padding:18px;background:#fff;box-shadow:var(--card-shadow)}
+    .card h3{margin:0 0 10px;font-size:16px}
+
+    footer{margin:80px 0 40px;color:var(--muted);text-align:center}
+
+    /* Responsiveness */
+    @media (max-width:980px){
+      .wrap{padding:20px;margin:30px auto}
+      .top-grid{grid-template-columns:1fr}
+      .content-grid{grid-template-columns:1fr}
+      .cards{grid-template-columns:repeat(2,1fr)}
+    }
+    @media (max-width:560px){
+      .cards{grid-template-columns:1fr}
+      header{flex-direction:column;align-items:flex-start;gap:12px}
+    }
+
+    /* subtle utility */
+    .muted{color:var(--muted)}
+    .cta{background:linear-gradient(90deg,var(--accent),#06b6d4);color:white;padding:10px 14px;border-radius:10px;font-weight:600;border:none}
+  </style>
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+</head>
+<body>
+
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden>
+          <!-- subtle 'A' logo -->
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 3L3 18h18L12 3z" fill="#eef2ff"/>
+            <path d="M12 7v9" stroke="#0ea5a4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Airspace</h1>
+          <p class="lead">A minimal, modern dashboard — made with whitespace & motion.</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center">
+        <button class="cta">New Report</button>
+        <div style="text-align:right">
+          <div style="font-weight:600">Ahmed Taha</div>
+          <div class="muted" style="font-size:12px">Tech Lead</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="top-grid">
+      <main class="panel" id="mainPanel">
+        <div class="hero">
+          <div class="hero-left">
+            <h2 id="greeting">Welcome back, Ahmed</h2>
+            <p class="muted">Here’s what’s happening with your data today.</p>
+
+            <div class="kpis">
+              <div class="kpi" id="kpi1"><div class="num" data-target="12842">0</div><div class="label">Active Users</div></div>
+              <div class="kpi" id="kpi2"><div class="num" data-target="342">0</div><div class="label">New Signups</div></div>
+              <div class="kpi" id="kpi3"><div class="num" data-target="72">0</div><div class="label">Open Tickets</div></div>
+            </div>
+          </div>
+
+          <div style="width:320px">
+            <div class="card" style="padding:14px;background:linear-gradient(180deg,#fff,#f9fbff);">
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <div>
+                  <div class="muted" style="font-size:12px">Revenue (30d)</div>
+                  <div style="font-weight:700;font-size:20px">$98,742</div>
+                </div>
+                <div style="text-align:right">
+                  <div class="muted" style="font-size:12px">Change</div>
+                  <div style="font-weight:700;color:green">+8.4%</div>
+                </div>
+              </div>
+              <div style="height:88px;margin-top:12px">
+                <!-- Tiny sparkline (svg) -->
+                <svg viewBox="0 0 200 60" preserveAspectRatio="none" style="width:100%;height:100%">
+                  <path id="spark" d="M0 48 C40 12, 80 20, 120 10, 160 20, 200 6" fill="none" stroke="#0ea5a4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.95"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="content-grid">
+          <div class="chart-card" id="chartCard">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <div class="muted" style="font-size:12px">User Activity</div>
+                <div style="font-weight:700;font-size:18px">Engagement by week</div>
+              </div>
+              <div class="muted" style="font-size:12px">Last 30 days</div>
+            </div>
+
+            <div style="flex:1;display:flex;align-items:center;justify-content:center">
+              <!-- Big chart placeholder (pure SVG) -->
+              <svg id="bigChart" viewBox="0 0 600 220" preserveAspectRatio="none" style="width:100%;height:100%">
+                <defs>
+                  <linearGradient id="g1" x1="0" x2="0" y1="0" y2="1">
+                    <stop offset="0%" stop-color="#0ea5a4" stop-opacity="0.18"/>
+                    <stop offset="100%" stop-color="#0ea5a4" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <path id="area" d="" fill="url(#g1)"/>
+                <path id="line" d="" fill="none" stroke="#0ea5a4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;margin-top:10px">
+              <div class="muted" style="font-size:12px">Sessions</div>
+              <div class="muted" style="font-size:12px">Avg. Duration</div>
+            </div>
+          </div>
+
+          <aside class="sidebar">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+              <div style="font-weight:700">Team activity</div>
+              <div class="muted" style="font-size:12px">Realtime</div>
+            </div>
+            <div class="small-list">
+              <div class="item">
+                <div class="avatar"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM3 20a9 9 0 0118 0" fill="#eef2ff"/></svg></div>
+                <div>
+                  <div style="font-weight:600">Leah Park</div>
+                  <div class="muted" style="font-size:13px">Deployed dashboard update</div>
+                </div>
+              </div>
+
+              <div class="item">
+                <div class="avatar"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM3 20a9 9 0 0118 0" fill="#fff7ed"/></svg></div>
+                <div>
+                  <div style="font-weight:600">Marco Li</div>
+                  <div class="muted" style="font-size:13px">QA: 2 failed tests</div>
+                </div>
+              </div>
+
+              <div class="item">
+                <div class="avatar"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM3 20a9 9 0 0118 0" fill="#ede9fe"/></svg></div>
+                <div>
+                  <div style="font-weight:600">Design</div>
+                  <div class="muted" style="font-size:13px">New Figma flow</div>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <section id="cardsSection">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+            <div>
+              <h3 style="margin:0;font-size:18px">Overview</h3>
+              <div class="muted" style="font-size:13px">Quick glance at priority metrics</div>
+            </div>
+            <div class="muted">Updated Oct 22, 2025</div>
+          </div>
+
+          <div class="cards">
+            <div class="card" data-title="Performance">
+              <h3>Performance</h3>
+              <p class="muted" style="margin:0 0 12px">Average response time</p>
+              <div style="font-weight:700;font-size:22px">120 ms</div>
+            </div>
+            <div class="card" data-title="SLA">
+              <h3>Uptime</h3>
+              <p class="muted" style="margin:0 0 12px">Last 30 days</p>
+              <div style="font-weight:700;font-size:22px">99.98%</div>
+            </div>
+            <div class="card" data-title="Adoptions">
+              <h3>Adoptions</h3>
+              <p class="muted" style="margin:0 0 12px">Feature adoption rate</p>
+              <div style="font-weight:700;font-size:22px">67%</div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div class="sidebar" style="height:220px;">
+          <div style="font-weight:700;margin-bottom:8px">Notifications</div>
+          <div class="muted" style="font-size:13px">No critical alerts</div>
+          <div style="margin-top:12px">
+            <button class="cta" style="width:100%">Run diagnostics</button>
+          </div>
+        </div>
+
+        <div class="sidebar" style="height:320px;display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div style="font-weight:700">Project Roadmap</div>
+            <div class="muted" style="font-size:13px;margin-top:6px">Next: Performance milestone</div>
+          </div>
+
+          <div style="display:flex;gap:12px;align-items:center">
+            <div style="flex:1">
+              <div class="muted" style="font-size:12px">Progress</div>
+              <div style="height:8px;border-radius:6px;background:#eef2f2;margin-top:8px;overflow:hidden">
+                <div id="progressBar" style="height:100%;width:64%;border-radius:6px;background:linear-gradient(90deg,var(--accent),#06b6d4)"></div>
+              </div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-weight:700">64%</div>
+              <div class="muted" style="font-size:12px">On track</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>Built with care — whitespace, motion, & focus.</footer>
+  </div>
+
+  <!-- Interaction & animation script -->
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Entrance animation for main panel parts
+    gsap.from("#mainPanel .hero-left h2",{opacity:0,y:12,duration:0.8,ease:"power3.out"});
+    gsap.from(".kpi",{opacity:0,y:20,stagger:0.12,duration:0.7,delay:0.15,ease:"power3.out"});
+
+    // Scroll-triggered reveal for chart and cards
+    gsap.utils.toArray('.chart-card, .sidebar, .card').forEach((el,i)=>{
+      gsap.from(el,{opacity:0,y:30,duration:0.9,delay:0.05,scrollTrigger:{trigger:el, start:"top 85%"}});
+    });
+
+    // Sparkline draw animation
+    const spark = document.getElementById('spark');
+    const len = spark.getTotalLength();
+    spark.style.strokeDasharray = len;
+    spark.style.strokeDashoffset = len;
+    gsap.to(spark,{strokeDashoffset:0,duration:1.6,ease:'power2.out'});
+
+    // Big chart data (example points) and drawing function
+    const points = [30,72,58,120,90,150,130,160,140,170,150,190,170];
+    function buildPath(arr){
+      const w = 600, h = 220, pad = 24;
+      const step = (w - pad*2) / (arr.length-1);
+      let dLine = ''; let dArea = 'M '+pad+ ' '+h+' L ';
+      arr.forEach((v,i)=>{
+        const x = pad + i*step;
+        const y = h - ( (v - Math.min(...arr)) / (Math.max(...arr)-Math.min(...arr)) * (h - pad*2) ) - pad;
+        dLine += (i===0? 'M':'L') + x + ' ' + y + ' ';
+        dArea += x + ' ' + y + ' ';
+      });
+      dArea += 'L '+(w-pad)+' '+h+' Z';
+      return {line:dLine, area:dArea};
+    }
+    const p = buildPath(points);
+    document.getElementById('line').setAttribute('d', p.line);
+    document.getElementById('area').setAttribute('d', p.area);
+
+    // Animate line draw on scroll
+    const line = document.getElementById('line');
+    const lineLen = line.getTotalLength();
+    line.style.strokeDasharray = lineLen;
+    line.style.strokeDashoffset = lineLen;
+    gsap.to(line,{strokeDashoffset:0,duration:1.8,ease:'power3.out',scrollTrigger:{trigger:'#chartCard',start:'top 80%'}});
+
+    // Count-up effect for KPI numbers
+    document.querySelectorAll('.kpi .num').forEach(node=>{
+      const target = +node.getAttribute('data-target') || 0;
+      gsap.fromTo(node,{innerText:0},{innerText:target,duration:1.6,roundProps:'innerText',ease:'power1.out',scrollTrigger:{trigger:node,start:'top 95%'}})
+    });
+
+    // Subtle parallax effect on hero elements when scrolling
+    gsap.to('.hero-left',{y:-12, ease:'none', scrollTrigger:{trigger:'.hero', start:'top top', end:'bottom top', scrub:true}});
+
+    // micro interactions: hover lift for cards
+    document.querySelectorAll('.card,.kpi,.sidebar').forEach(el=>{
+      el.addEventListener('mouseenter',()=> gsap.to(el,{y:-6,boxShadow:'0 20px 40px rgba(15,23,42,0.08)',duration:0.35}))
+      el.addEventListener('mouseleave',()=> gsap.to(el,{y:0,boxShadow:varToShadow(),duration:0.4}))
+    });
+
+    function varToShadow(){ return '0 10px 30px rgba(15,23,42,0.06)'; }
+
+    // tiny UI polish: update greeting based on time
+    (function updateGreeting(){
+      const h = new Date().getHours();
+      const el = document.getElementById('greeting');
+      if(h<12) el.textContent = 'Good morning, Ahmed';
+      else if(h<18) el.textContent = 'Good afternoon, Ahmed';
+      else el.textContent = 'Good evening, Ahmed';
+    })();
+
+    // Accessibility: prefers-reduced-motion respect
+    const prm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if(prm.matches){
+      gsap.globalTimeline.timeScale(0.001);
+    }
+  </script>
+</body>
+</html>

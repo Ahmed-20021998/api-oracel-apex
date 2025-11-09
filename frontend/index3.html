@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Minimal Dashboard — White Space & GSAP</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #ffffff;
+      --muted: #6b7280;
+      --card: #f8fafc;
+      --accent: #0ea5a5;
+      --glass: rgba(255,255,255,0.6);
+      --shadow: 0 10px 30px rgba(16,24,40,0.06);
+      --radius: 18px;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      color-scheme: light;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:var(--bg);color:#0f172a}
+    img{max-width:100%;display:block}
+
+    /* Layout */
+    .wrap{max-width:1200px;margin:64px auto;padding:0 28px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:24px}
+    .brand{display:flex;align-items:center;gap:14px}
+    .logo{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#081e2e,#0ea5a5);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;box-shadow:var(--shadow)}
+    .title{font-size:18px;font-weight:700}
+    .subtitle{font-size:13px;color:var(--muted)}
+
+    /* Controls */
+    .controls{display:flex;align-items:center;gap:12px}
+    .search{padding:10px 14px;border-radius:12px;border:1px solid #eef2f7;background:#fff;box-shadow:0 2px 8px rgba(12,17,24,0.04)}
+    .btn{background:#0f172a;color:white;padding:10px 14px;border-radius:12px;border:none;font-weight:600}
+
+    /* Hero */
+    .hero{margin-top:38px;background:linear-gradient(180deg, rgba(14,165,165,0.06), rgba(14,165,165,0.02));padding:36px;border-radius:22px;display:grid;grid-template-columns:1fr 420px;gap:32px;align-items:center}
+    .hero h1{font-size:34px;margin:0 0 8px}
+    .hero p{margin:0;color:var(--muted)}
+    .metrics{display:flex;gap:18px;margin-top:20px}
+    .metric{background:linear-gradient(180deg,#fff,#fbfcfd);padding:18px;border-radius:14px;box-shadow:var(--shadow);min-width:120px}
+    .metric .num{font-size:20px;font-weight:700}
+    .metric .lbl{font-size:12px;color:var(--muted)}
+
+    /* Cards grid */
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:34px}
+    .card{background:var(--card);padding:22px;border-radius:16px;box-shadow:var(--shadow);min-height:140px;overflow:hidden}
+    .card h3{margin:0 0 8px;font-size:16px}
+    .card p{margin:0;color:var(--muted);font-size:13px}
+
+    /* Large chart area */
+    .wide{grid-column:1/4;padding:28px;border-radius:20px;background:linear-gradient(180deg,#fff,#fbfcfd);display:flex;gap:18px;align-items:center}
+    .chart{flex:1;min-height:200px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+
+    /* Activity list */
+    .list{margin-top:26px;border-radius:14px;padding:18px;background:linear-gradient(180deg,#fff,#fbfcfd);box-shadow:var(--shadow)}
+    .item{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f1f5f9}
+    .item:last-child{border-bottom:0}
+
+    footer{margin:44px 0 120px;text-align:center;color:var(--muted)}
+
+    /* Small screens */
+    @media (max-width:980px){
+      .wrap{padding:24px}
+      .hero{grid-template-columns:1fr}
+      .grid{grid-template-columns:repeat(2,1fr)}
+      .wide{grid-column:1/3}
+    }
+    @media (max-width:640px){
+      .grid{grid-template-columns:1fr}
+      .wide{grid-column:1/1}
+    }
+
+    /* Micro interactions */
+    .card:hover{transform:translateY(-6px);transition:transform .25s}
+    .logo:active{transform:scale(.98)}
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">A</div>
+        <div>
+          <div class="title">Aurora Dashboard</div>
+          <div class="subtitle">Clean visuals · whitespace · motion</div>
+        </div>
+      </div>
+      <div class="controls">
+        <input class="search" placeholder="Search..." />
+        <button class="btn">New Report</button>
+      </div>
+    </header>
+
+    <section class="hero" id="hero">
+      <div>
+        <h1>Insights that breathe — data with space to think</h1>
+        <p>Minimal, crisp, and intentionally quiet UI with lively micro-animations to guide attention.</p>
+        <div class="metrics" id="metrics">
+          <div class="metric">
+            <div class="num" data-value="12,482">—</div>
+            <div class="lbl">Active Users</div>
+          </div>
+          <div class="metric">
+            <div class="num" data-value="$94.3k">—</div>
+            <div class="lbl">Revenue</div>
+          </div>
+          <div class="metric">
+            <div class="num" data-value="8.9%">—</div>
+            <div class="lbl">Conversion</div>
+          </div>
+        </div>
+      </div>
+      <div style="position:relative;">
+        <div style="border-radius:16px;padding:22px;backdrop-filter:blur(6px);background:linear-gradient(180deg,rgba(255,255,255,0.9),rgba(255,255,255,0.7));box-shadow:var(--shadow)">
+          <h3 style="margin:0 0 10px">Overview</h3>
+          <p style="margin:0 0 16px;color:var(--muted)">Today · Updated 09:24</p>
+          <div style="display:flex;gap:12px;align-items:center">
+            <div style="flex:1;height:120px;border-radius:12px;background:linear-gradient(90deg,#e6fffa, #ffffff);display:flex;align-items:center;justify-content:center;font-weight:700">Sales</div>
+            <div style="width:98px;height:98px;border-radius:12px;background:linear-gradient(180deg,#ffffff,#fbfff8);display:flex;align-items:center;justify-content:center;font-weight:700">+4.2%</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid" id="cards">
+      <div class="card">
+        <h3>Top Channels</h3>
+        <p>Organic, Paid, Referral — quick snapshot of channel performance.</p>
+      </div>
+      <div class="card">
+        <h3>Active Sessions</h3>
+        <p>Live sessions by region. Hover a card to pause animation.</p>
+      </div>
+      <div class="card">
+        <h3>System Health</h3>
+        <p>All services operational. 2 minor warnings.</p>
+      </div>
+
+      <div class="card">
+        <h3>Customers</h3>
+        <p>High-value clusters and cohort trends.</p>
+      </div>
+      <div class="card">
+        <h3>Retention</h3>
+        <p>Weekly retention steady at 72%.</p>
+      </div>
+      <div class="card">
+        <h3>Integrations</h3>
+        <p>Connections healthy. Last sync: 11m ago.</p>
+      </div>
+
+      <div class="wide card">
+        <div class="chart" id="chart">
+          <!-- lightweight inline chart mockup -->
+          <svg width="420" height="170" viewBox="0 0 420 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="0" width="420" height="170" rx="12" fill="transparent"/>
+            <path id="spark" d="M10 130 C70 90 130 40 190 60 C250 82 310 30 370 50 C390 58 410 48 420 44" stroke="#0ea5a5" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div style="width:260px">
+          <h3 style="margin-top:6px">Key Insights</h3>
+          <p style="color:var(--muted)">Most growth is coming from organic search and email campaigns. Consider increasing budget to retention flows.</p>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn" style="flex:1">View Full Report</button>
+            <button style="padding:10px 12px;border-radius:10px;border:1px solid #eef2f7;background:white">Export</button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="list" id="activity">
+      <h3 style="margin:0 0 12px">Recent Activity</h3>
+      <div class="item"><div><strong>New Signup</strong><div style="color:var(--muted);font-size:13px">Samuel Jackson — Premium</div></div><div style="color:var(--muted)">2m ago</div></div>
+      <div class="item"><div><strong>Export Completed</strong><div style="color:var(--muted);font-size:13px">Revenue Q3 — CSV</div></div><div style="color:var(--muted)">12m ago</div></div>
+      <div class="item"><div><strong>Integration Issue</strong><div style="color:var(--muted);font-size:13px">Payments — retry succeeded</div></div><div style="color:#f97316">1h ago</div></div>
+    </section>
+
+    <footer>Made with care · GSAP + ScrollTrigger · Minimal whitespace-first design</footer>
+  </div>
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    // initial entrance for header & hero
+    gsap.from('.logo', {y:-10, opacity:0, duration:0.7, ease:'power2.out'});
+    gsap.from('.title', {y:4, opacity:0, duration:0.7, delay:0.06, ease:'power2.out'});
+    gsap.from('.controls .search', {x:20, opacity:0, duration:0.7, delay:0.12});
+
+    // hero reveal + metrics staggered
+    gsap.from('#hero h1', {y:18, opacity:0, duration:0.9, ease:'power3.out', delay:0.18});
+    gsap.from('#hero p', {y:8, opacity:0, duration:0.7, delay:0.3});
+    gsap.from('#metrics .metric', {y:12, opacity:0, stagger:0.12, duration:0.7, delay:0.4, ease:'power2.out'});
+
+    // count-up for metrics
+    document.querySelectorAll('.metric .num').forEach(el=>{
+      const target = el.getAttribute('data-value') || '0';
+      let start = 0;
+      // simple number animation, keeps formatting
+      gsap.fromTo(el, {innerText:0}, {innerText:parseFloat(target.replace(/[^0-9\.]/g,'')) ,duration:1.6, roundProps:'innerText', ease:'power1.out', onUpdate:function(){
+        // write formatted text back
+        const val = Math.round(this.targets()[0].innerText);
+        if(target.includes('$')) el.innerText = '$' + (val).toLocaleString();
+        else if(target.includes('%')) el.innerText = (val/10).toFixed(1) + '%';
+        else el.innerText = (val).toLocaleString();
+      }});
+    });
+
+    // cards parallax on scroll
+    gsap.utils.toArray('.card').forEach((card,i)=>{
+      gsap.from(card, {
+        y: 30,
+        opacity:0,
+        duration:0.8,
+        delay: 0.06 * i,
+        ease:'power2.out',
+        scrollTrigger: {
+          trigger: card,
+          start: 'top 85%',
+          toggleActions: 'play none none reverse'
+        }
+      });
+    });
+
+    // spark path draw animation
+    const spark = document.getElementById('spark');
+    if(spark){
+      const len = spark.getTotalLength();
+      spark.style.strokeDasharray = len;
+      spark.style.strokeDashoffset = len;
+      gsap.to(spark, {strokeDashoffset:0, duration:2.2, ease:'power2.out', scrollTrigger:{trigger:'#chart', start:'top 90%'}});
+    }
+
+    // subtle parallax for hero image block
+    gsap.to('#hero', {backgroundPosition:'0% 20%', ease:'none', scrollTrigger:{trigger:'#hero', start:'top top', scrub:1}});
+
+    // floating subtle motion for logo to give life
+    gsap.to('.logo', {y:6, repeat:-1, yoyo:true, duration:3, ease:'sine.inOut', delay:0.6});
+
+    // Smooth appear for activity list items
+    gsap.from('#activity .item', {y:10, opacity:0, stagger:0.08, duration:0.6, scrollTrigger:{trigger:'#activity', start:'top 95%'}});
+
+    // small UX: focus on search brings a micro-tilt to header
+    const search = document.querySelector('.search');
+    search.addEventListener('focus', ()=> gsap.to('header', {y:-4, duration:0.25, ease:'power2.out'}));
+    search.addEventListener('blur', ()=> gsap.to('header', {y:0, duration:0.35, ease:'power2.out'}));
+
+    // optional: keyboard shortcut 'n' for new report (playful)
+    window.addEventListener('keydown', e=>{if(e.key === 'n'){gsap.fromTo('.btn',{scale:0.95},{scale:1, duration:0.12}); alert('Create new report — (demo)');}});
+
+  </script>
+</body>
+</html>
